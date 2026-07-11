@@ -163,7 +163,7 @@ const triggerBotResponse = (friend: string, userText: string) => {
 export const apiFetch = async (endpoint: string, options: RequestInit = {}): Promise<any> => {
   // Parse clean endpoint path
   const cleanPath = endpoint.replace(/^\/?api\//, '');
-  const url = `${API_BASE}/api/${cleanPath}`;
+  const url = API_BASE ? `${API_BASE}/api/${cleanPath}` : `${BASE_PATH}api/${cleanPath}`;
   
   // Clean headers
   const token = localStorage.getItem('spotify2006_token');
@@ -182,6 +182,12 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}): Pro
       headers
     });
     
+    // Check if the response is JSON (static servers return HTML for 404 pages)
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new TypeError('Response was not JSON (probably a static 404 page)');
+    }
+    
     // Parse response
     const data = await response.json();
     if (!response.ok) {
@@ -189,13 +195,18 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}): Pro
     }
     return data;
   } catch (error: any) {
-    // If the error is a Network Error, proceed to fallback logic
-    const isNetworkError = error instanceof TypeError || error.message?.includes('Failed to fetch') || error.message?.includes('NetworkError');
+    // If the error is a Network Error or invalid response, proceed to fallback logic
+    const isNetworkError = 
+      error instanceof TypeError || 
+      error.message?.includes('Failed to fetch') || 
+      error.message?.includes('NetworkError') ||
+      error.message?.includes('Response was not JSON');
+      
     if (!isNetworkError) {
       throw error; // Re-throw actual backend error responses (like 400 Bad Request)
     }
     
-    console.warn(`[API Client] Connection to backend at ${API_BASE} failed. Falling back to local Mock Mode.`);
+    console.warn(`[API Client] Connection to backend at ${url} failed/returned static page. Falling back to local Mock Mode.`);
     return handleMockRequest(cleanPath, options);
   }
 };
