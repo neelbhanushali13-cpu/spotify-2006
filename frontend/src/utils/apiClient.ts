@@ -174,6 +174,19 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}): Pro
   if (token) {
     (headers as any)['Authorization'] = `Bearer ${token}`;
   }
+
+  // Fast-path: If we are running on a static hosting provider (like GitHub Pages or Vercel) and have
+  // no custom API_BASE configured, we skip network calls entirely and directly run in Mock Mode.
+  const isStaticHost = typeof window !== 'undefined' && (
+    window.location.hostname.endsWith('github.io') ||
+    window.location.hostname.endsWith('vercel.app') ||
+    window.location.hostname.endsWith('netlify.app')
+  );
+
+  if (isStaticHost && !API_BASE) {
+    console.log(`[API Client] Static host detected (${window.location.hostname}). Direct fallback to local Mock Mode.`);
+    return handleMockRequest(cleanPath, options);
+  }
   
   try {
     // Attempt real API call if not in pure static mode
@@ -195,18 +208,21 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}): Pro
     }
     return data;
   } catch (error: any) {
-    // If the error is a Network Error or invalid response, proceed to fallback logic
+    // If the error is a Network Error, invalid response format, or JSON parsing error, proceed to fallback logic
     const isNetworkError = 
       error instanceof TypeError || 
+      error instanceof SyntaxError ||
       error.message?.includes('Failed to fetch') || 
       error.message?.includes('NetworkError') ||
-      error.message?.includes('Response was not JSON');
+      error.message?.includes('Response was not JSON') ||
+      error.message?.includes('Unexpected token') ||
+      error.message?.includes('is not valid JSON');
       
     if (!isNetworkError) {
       throw error; // Re-throw actual backend error responses (like 400 Bad Request)
     }
     
-    console.warn(`[API Client] Connection to backend at ${url} failed/returned static page. Falling back to local Mock Mode.`);
+    console.warn(`[API Client] Connection to backend at ${url} failed/returned static page. Falling back to local Mock Mode.`, error);
     return handleMockRequest(cleanPath, options);
   }
 };
