@@ -194,13 +194,37 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
     const delayDebounce = setTimeout(async () => {
       setIsSearching(true);
       try {
+        // Try local backend first
         const res = await fetch(`http://localhost:5000/api/songs/search?q=${encodeURIComponent(searchQuery)}`);
         const data = await res.json();
         if (Array.isArray(data)) {
           setSearchResults(data);
         }
       } catch (e) {
-        console.warn("Failed live search", e);
+        console.warn("Local search failed. Querying public JioSaavn API directly from browser...", e);
+        try {
+          const res = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(searchQuery)}`);
+          const saavnJson = await res.json();
+          if (saavnJson.success && saavnJson.data && saavnJson.data.results) {
+            const results = saavnJson.data.results.map((song: any, idx: number) => {
+              const img = song.image ? (song.image.find((i: any) => i.quality === '150x150') || song.image[song.image.length - 1] || {}).url : '';
+              const audio = song.downloadUrl ? (song.downloadUrl.find((a: any) => a.quality === '160kbps') || song.downloadUrl.find((a: any) => a.quality === '320kbps') || song.downloadUrl[song.downloadUrl.length - 1] || {}).url : '';
+              return {
+                _id: `online_${song.id || idx}`,
+                title: song.name,
+                artist: song.artists?.primary?.map((a: any) => a.name).join(', ') || 'Unknown Artist',
+                album: song.album?.name || 'Single',
+                duration: parseInt(song.duration) || 200,
+                url: audio,
+                coverUrl: img || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80',
+                moods: ['Happy', 'Party']
+              };
+            });
+            setSearchResults(results);
+          }
+        } catch (clientSearchErr) {
+          console.error("Direct client search failed:", clientSearchErr);
+        }
       } finally {
         setIsSearching(false);
       }
@@ -231,7 +255,91 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
         setQueue(data);
       }
     } catch (e) {
-      console.warn("Failed fetching songs from server", e);
+      console.warn("Failed fetching songs from server, loading seeded fallback database:", e);
+      const FALLBACK_LIBRARY: Song[] = [
+        {
+          _id: "s1",
+          title: "Dil Chahta Hai",
+          artist: "Shankar Mahadevan",
+          album: "Dil Chahta Hai (2001)",
+          duration: 311,
+          url: "http://localhost:5000/songs/dil_chahta_hai.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80",
+          moods: ["Happy", "Travel", "Workout"]
+        },
+        {
+          _id: "s2",
+          title: "Jaane Kyon",
+          artist: "Udit Narayan, Alka Yagnik",
+          album: "Dil Chahta Hai (2001)",
+          duration: 278,
+          url: "http://localhost:5000/songs/jaane_kyon.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=300&q=80",
+          moods: ["Happy", "Study", "Sleep"]
+        },
+        {
+          _id: "s3",
+          title: "Woh Ladki Hai Kahan",
+          artist: "Shaan, Kavita Krishnamurthy",
+          album: "Dil Chahta Hai (2001)",
+          duration: 307,
+          url: "http://localhost:5000/songs/woh_ladki.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=80",
+          moods: ["Party", "Happy", "Travel"]
+        },
+        {
+          _id: "s4",
+          title: "Kaisi Hai Yeh Rut",
+          artist: "Srinivas",
+          album: "Dil Chahta Hai (2001)",
+          duration: 329,
+          url: "http://localhost:5000/songs/kaisi_hai_rut.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=300&q=80",
+          moods: ["Sleep", "Rainy Day", "Study"]
+        },
+        {
+          _id: "s5",
+          title: "Koi Kahe Kehta Rahe",
+          artist: "Shankar Mahadevan, Shaan, Udit Narayan",
+          album: "Dil Chahta Hai (2001)",
+          duration: 346,
+          url: "http://localhost:5000/songs/koi_kahe.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&q=80",
+          moods: ["Party", "Workout", "Gaming"]
+        },
+        {
+          _id: "s6",
+          title: "Akash's Love Theme",
+          artist: "Shankar-Ehsaan-Loy",
+          album: "Dil Chahta Hai (2001)",
+          duration: 130,
+          url: "http://localhost:5000/songs/akash_theme.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=300&q=80",
+          moods: ["Sleep", "Study"]
+        },
+        {
+          _id: "s7",
+          title: "Tanhayee",
+          artist: "Sonu Nigam",
+          album: "Dil Chahta Hai (2001)",
+          duration: 370,
+          url: "http://localhost:5000/songs/tanhayee.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1487180142328-0c4e37023af5?w=300&q=80",
+          moods: ["Sleep", "Rainy Day", "Study"]
+        },
+        {
+          _id: "s8",
+          title: "Dil Chahta Hai (Reprise)",
+          artist: "Shankar Mahadevan",
+          album: "Dil Chahta Hai (2001)",
+          duration: 258,
+          url: "http://localhost:5000/songs/dil_chahta_reprise.mp3",
+          coverUrl: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=300&q=80",
+          moods: ["Happy", "Travel"]
+        }
+      ];
+      setSongs(FALLBACK_LIBRARY);
+      setQueue(FALLBACK_LIBRARY);
     }
   };
 
