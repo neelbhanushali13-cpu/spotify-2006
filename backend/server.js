@@ -56,6 +56,7 @@ async function callLLM(prompt, jsonMode = false) {
     }
     return result.choices[0].message.content;
   }
+}
 // --- SPOTIFY INTEGRATION HELPER ---
 let spotifyAccessToken = null;
 let spotifyTokenExpiry = 0;
