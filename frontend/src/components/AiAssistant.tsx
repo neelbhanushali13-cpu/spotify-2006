@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Play, Plus } from 'lucide-react';
 import { playClick, playError } from '../utils/soundSynth';
+import { apiFetch } from '../utils/apiClient';
 
 interface Song {
   _id: string;
@@ -28,7 +29,7 @@ const THINKING_PHASES = [
   "Finalizing nostalgic track compression... 💾"
 ];
 
-export const AiAssistant: React.FC<AiAssistantProps> = ({ token, onPlayPlaylist, onSavePlaylist }) => {
+export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayPlaylist, onSavePlaylist }) => {
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPhase, setCurrentPhase] = useState(0);
@@ -58,19 +59,10 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token, onPlayPlaylist,
     setResult(null);
 
     try {
-      const response = await fetch('http://localhost:5000/api/ai/playlist', {
+      const data = await apiFetch('ai/playlist', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify({ prompt: prompt.trim() })
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Playlist generation failed');
-      }
 
       setResult(data);
     } catch (err: any) {

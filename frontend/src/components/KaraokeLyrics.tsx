@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Disc } from 'lucide-react';
+import { apiFetch } from '../utils/apiClient';
 
 interface Song {
   _id: string;
@@ -202,14 +203,13 @@ export const KaraokeLyrics: React.FC<KaraokeLyricsProps> = ({ currentSong, curre
     let active = true;
     const fetchLyrics = async () => {
       try {
-        const url = `http://localhost:5000/api/lyrics?title=${encodeURIComponent(currentSong.title)}&artist=${encodeURIComponent(currentSong.artist)}&duration=${currentSong.duration || 180}`;
-        const res = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
+        const path = `lyrics?title=${encodeURIComponent(currentSong.title)}&artist=${encodeURIComponent(currentSong.artist)}&duration=${currentSong.duration || 180}`;
+        const data = await apiFetch(path);
         
         if (active) {
-          if (Array.isArray(data) && data.length > 0) {
+          if (data && Array.isArray(data.lyrics)) {
+            setLyrics(data.lyrics);
+          } else if (Array.isArray(data)) {
             setLyrics(data);
           } else {
             // Fallback to procedural timed lyrics

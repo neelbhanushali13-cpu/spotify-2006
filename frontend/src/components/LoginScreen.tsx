@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { playClick, playXpStartup, playError } from '../utils/soundSynth';
+import { apiFetch } from '../utils/apiClient';
 
 interface LoginScreenProps {
   onLoginSuccess: (token: string, username: string, avatarUrl: string) => void;
@@ -39,16 +40,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     playClick();
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const data = await apiFetch('auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Login failed');
-      }
 
       // Play nostalgic XP startup sound!
       playXpStartup();
@@ -76,16 +71,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     const avatarUrl = `https://api.dicebear.com/7.x/pixel-art/svg?seed=${avatarSeed}`;
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
+      const data = await apiFetch('auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, avatarUrl })
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Registration failed');
-      }
 
       setLoadingMsg('Loading your personal settings...');
       playXpStartup();
@@ -105,15 +94,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     playClick();
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/guest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+      const data = await apiFetch('auth/guest', {
+        method: 'POST'
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Guest login failed');
-      }
 
       playXpStartup();
       setTimeout(() => {
