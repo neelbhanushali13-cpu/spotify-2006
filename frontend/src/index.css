@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#008080] text-black font-tahoma overflow-hidden select-none;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    width: 100vw;
+  }
+}
+
+/* Custom 2006 Retro Scrollbars */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f3;
+  box-shadow: inset 1px 1px 0px #808080, inset -1px -1px 0px #ffffff;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d0c8;
+  border: 1px solid #808080;
+  box-shadow: inset 1.5px 1.5px 0px #ffffff, inset -1.5px -1.5px 0px #d4d0c8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e4e0d8;
+}
+
+::-webkit-scrollbar-button {
+  display: block;
+  height: 16px;
+  width: 16px;
+  background: #d4d0c8;
+  border: 1.5px solid #808080;
+  box-shadow: inset 1px 1px 0px #ffffff;
+}
+
+/* Glass & Gloss Effects */
+.glossy-panel {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(0, 0, 0, 0.05) 50%, rgba(0, 0, 0, 0.1) 100%);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.xp-titlebar {
+  background: linear-gradient(to right, #0058e6 0%, #3a93ff 8%, #0058e6 20%, #0058e6 40%, #176cef 80%, #002c91 100%);
+  text-shadow: 1px 1px 1px #001040;
+}
+
+.xp-titlebar-silver {
+  background: linear-gradient(to right, #7b7b99 0%, #b2b2c9 10%, #7b7b99 40%, #7b7b99 80%, #c4c4dc 95%, #5a5a73 100%);
+  text-shadow: 1px 1px 0px #ffffff;
+}
+
+.xp-titlebar-olive {
+  background: linear-gradient(to right, #738249 0%, #a4b373 10%, #738249 40%, #738249 80%, #b4c383 95%, #536229 100%);
+  text-shadow: 1px 1px 1px #233209;
+}
+
+.winamp-titlebar {
+  background: linear-gradient(to right, #242730 0%, #0c0d10 100%);
+  border-bottom: 1px solid #333;
+}
+
+/* Bevel helpers */
+.xp-border-outset {
+  border-style: solid;
+  border-width: 2px;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #808080;
+  border-bottom-color: #808080;
+}
+
+.xp-border-inset {
+  border-style: solid;
+  border-width: 2px;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+/* Animations */
+@keyframes marquee {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.animate-blink {
+  animation: blink 1.2s infinite;
+}
+
+/* Equalizer Bars */
+@keyframes eq-flow {
+  0%, 100% { height: 4px; }
+  50% { height: 28px; }
+}
+
+.eq-bar {
+  width: 3px;
+  background: #39ff14;
+  animation: eq-flow 0.8s ease-in-out infinite;
+}
+
+/* Custom CRT styling for loading screen overlay */
+.crt::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 99999;
+  background-size: 100% 4px, 3px 100%;
+  pointer-events: none;
+  opacity: 0.12;
+}
+
+/* Full screen CRT mode activation overlay */
+.crt-screen-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.08), rgba(0, 255, 0, 0.04), rgba(0, 0, 255, 0.08));
+  background-size: 100% 5px, 6px 100%;
+  z-index: 99999;
+  pointer-events: none;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.9);
+  animation: crt-flicker 0.1s infinite;
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.96; }
+  50% { opacity: 1.0; }
+  100% { opacity: 0.97; }
+}
+
+/* Y2K chrome text effect */
+.y2k-chrome-text {
+  background: linear-gradient(to bottom, #dbeafe 0%, #3b82f6 30%, #ffffff 50%, #1d4ed8 75%, #bfdbfe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 150, 0.6));
+}
+
+/* Y2K twinkling sparkles */
+@keyframes sparkle-twinkle {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0.2; }
+  50% { transform: scale(1.1) rotate(90deg); opacity: 1; }
+}
+
+.animate-sparkle {
+  animation: sparkle-twinkle 2.2s infinite ease-in-out;
+}
+
+/* Spinning CD animation with play state handlers */
+@keyframes cd-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-spin-cd {
+  animation: cd-rotate 5s linear infinite;
+}
+
+.play-state-running {
+  animation-play-state: running;
+}
+
+.play-state-paused {
+  animation-play-state: paused;
+}
+
+/* Retro Windows fonts fallbacks */
+.font-tahoma {
+  font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
+}
+.font-trebuchet {
+  font-family: 'Trebuchet MS', Geneva, Arial, sans-serif;
+}
+.font-verdana {
+  font-family: Verdana, Geneva, sans-serif;
+}
+
+/* Retro shiny buttons */
+.retro-btn {
+  background: linear-gradient(to bottom, #f9f9f9 0%, #d4d0c8 100%);
+  border: 1.5px solid #808080;
+  box-shadow: inset 1px 1px 0px #fff;
+}
+
+.retro-btn:active {
+  box-shadow: inset 1px 1px 2px #808080;
+  background: linear-gradient(to bottom, #d4d0c8 0%, #e4e0d8 100%);
+}
+
+.xp-btn-blue {
+  background: linear-gradient(to bottom, #5b8cf7 0%, #245dd7 10%, #00309a 100%);
+  border: 1px solid #002c91;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  color: white;
+  text-shadow: 1px 1px 1px #001040;
+}
+
+.xp-btn-blue:hover {
+  background: linear-gradient(to bottom, #7ba1f8 0%, #3e73df 10%, #0042d3 100%);
+}
+
+.xp-btn-blue:active {
+  background: linear-gradient(to bottom, #002377 0%, #1e4eb4 100%);
+}
+
+.xp-btn-green {
+  background: linear-gradient(to bottom, #54b23d 0%, #307a22 10%, #1c5211 100%);
+  border: 1px solid #1c5211;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  color: white;
+  text-shadow: 1px 1px 1px #0e2b08;
+}
+
+.xp-btn-green:hover {
+  background: linear-gradient(to bottom, #6cd052 0%, #3b9a2b 10%, #246817 100%);
+}
+
+/* Chrome glow text */
+.text-chrome-glow {
+  color: #dbeafe;
+  text-shadow: 0 0 8px rgba(91, 140, 247, 0.8), 0 0 15px rgba(91, 140, 247, 0.5);
+}
