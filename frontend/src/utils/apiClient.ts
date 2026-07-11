@@ -290,6 +290,39 @@ const handleMockRequest = async (path: string, options: RequestInit): Promise<an
   if (path.startsWith('songs/search')) {
     const query = new URLSearchParams(path.split('?')[1] || '').get('q') || '';
     if (!query) return DEFAULT_SONGS;
+    
+    try {
+      const response = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(query)}`);
+      const saavnJson = await response.json();
+      
+      if (saavnJson.success && saavnJson.data && saavnJson.data.results) {
+        const results = saavnJson.data.results.map((song: any, idx: number) => {
+          const img = song.image ? (song.image.find((i: any) => i.quality === '150x150') || song.image[song.image.length - 1] || {}).url : '';
+          const audio = song.downloadUrl ? (song.downloadUrl.find((a: any) => a.quality === '160kbps') || song.downloadUrl.find((a: any) => a.quality === '320kbps') || song.downloadUrl[song.downloadUrl.length - 1] || {}).url : '';
+          
+          return {
+            _id: `online_${song.id || idx}`,
+            title: song.name,
+            artist: song.artists?.primary?.map((a: any) => a.name).join(', ') || 'Unknown Artist',
+            album: song.album?.name || 'Single',
+            duration: parseInt(song.duration) || 200,
+            url: audio,
+            coverUrl: img || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80',
+            moods: ['Happy', 'Party']
+          };
+        });
+        
+        // Return search results combined with local matches for better coverage
+        const localMatches = DEFAULT_SONGS.filter(s => 
+          s.title.toLowerCase().includes(query.toLowerCase()) || 
+          s.artist.toLowerCase().includes(query.toLowerCase())
+        );
+        return [...localMatches, ...results];
+      }
+    } catch (e) {
+      console.warn("Direct online search failed in mock client:", e);
+    }
+    
     const lower = query.toLowerCase();
     return DEFAULT_SONGS.filter(s => 
       s.title.toLowerCase().includes(lower) || 
