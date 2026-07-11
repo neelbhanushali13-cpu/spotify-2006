@@ -56,7 +56,95 @@ async function callLLM(prompt, jsonMode = false) {
     }
     return result.choices[0].message.content;
   }
+// --- SPOTIFY INTEGRATION HELPER ---
+let spotifyAccessToken = null;
+let spotifyTokenExpiry = 0;
+
+async function getSpotifyToken() {
+  const clientId = process.env.SPOTIFY_CLIENT_ID;
+  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error("Spotify credentials not configured");
+  }
+
+  if (spotifyAccessToken && Date.now() < spotifyTokenExpiry) {
+    return spotifyAccessToken;
+  }
+
+  const creds = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+  const response = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Basic ${creds}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=client_credentials'
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error_description || "Failed getting Spotify token");
+  }
+
+  spotifyAccessToken = data.access_token;
+  spotifyTokenExpiry = Date.now() + (data.expires_in - 60) * 1000;
+  return spotifyAccessToken;
 }
+
+async function searchSpotify(query) {
+  try {
+    const token = await getSpotifyToken();
+    const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=15`;
+    const response = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Spotify search error");
+    }
+
+    if (data.tracks && data.tracks.items) {
+      const results = [];
+      for (const track of data.tracks.items) {
+        const img = track.album?.images?.[0]?.url || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80';
+        
+        // Find stream URL (use preview_url, or fallback to search saavn matching title/artist)
+        let audioUrl = track.preview_url;
+        if (!audioUrl) {
+          try {
+            const queryName = `${track.name} ${track.artists?.[0]?.name || ''}`;
+            const fallbackRes = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(queryName)}`);
+            const fallbackData = await fallbackRes.json();
+            if (fallbackData.success && fallbackData.data && fallbackData.data.results?.[0]) {
+              const saavnTrack = fallbackData.data.results[0];
+              audioUrl = saavnTrack.downloadUrl ? (saavnTrack.downloadUrl.find(a => a.quality === '160kbps') || saavnTrack.downloadUrl.find(a => a.quality === '320kbps') || saavnTrack.downloadUrl[saavnTrack.downloadUrl.length - 1] || {}).url : '';
+            }
+          } catch (e) {
+            console.warn("Spotify stream fallback resolve failed:", e.message);
+          }
+        }
+
+        results.push({
+          _id: `spotify_${track.id}`,
+          title: track.name,
+          artist: track.artists?.map(a => a.name).join(', ') || 'Unknown Artist',
+          album: track.album?.name || 'Single',
+          duration: Math.floor(track.duration_ms / 1000),
+          url: audioUrl || 'https://dl.dropboxusercontent.com/s/sample_music.mp3', // default play link
+          coverUrl: img,
+          moods: ['Happy', 'Party']
+        });
+      }
+      return results;
+    }
+    return [];
+  } catch (err) {
+    console.warn("Spotify API search failed:", err.message);
+    throw err;
+  }
+}
+
 
 // Middleware
 app.use(cors({
@@ -200,6 +288,28 @@ app.get('/api/songs/search', async (req, res) => {
   if (!q) return res.json([]);
   
   try {
+    // 1. Try Spotify search if credentials are present
+    if (process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET) {
+      try {
+        const spotifyResults = await searchSpotify(q);
+        if (spotifyResults.length > 0) {
+          // Cache results in DB
+          for (const song of spotifyResults) {
+            try {
+              const exists = await Song.findOne({ _id: song._id });
+              if (!exists) {
+                await Song.create(song);
+              }
+            } catch (e) {}
+          }
+          return res.json(spotifyResults);
+        }
+      } catch (spotifyErr) {
+        console.warn("Spotify search failed, falling back to JioSaavn:", spotifyErr.message);
+      }
+    }
+
+    // 2. Default fallback search to JioSaavn
     const response = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(q)}`);
     const saavnJson = await response.json();
     
