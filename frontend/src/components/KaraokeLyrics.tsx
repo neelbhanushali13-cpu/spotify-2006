@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Disc } from 'lucide-react';
+import { Disc, Mic } from 'lucide-react';
 import { apiFetch } from '../utils/apiClient';
 
 interface Song {
@@ -263,43 +263,41 @@ export const KaraokeLyrics: React.FC<KaraokeLyricsProps> = ({ currentSong, curre
 
   if (!currentSong) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-black text-gray-500 font-tahoma text-[11px] p-6 select-none">
-        <Disc size={40} className="text-gray-700 animate-spin mb-3" style={{ animationDuration: '6s' }} />
-        <span className="font-bold text-[12px] text-gray-400">MiniLyrics Player Standby</span>
-        <span className="text-[10px] mt-1 text-center max-w-[200px]">
-          No track active. Please select and play a song from the Library to view lyrics.
+      <div className="w-full h-full flex flex-col items-center justify-center text-amber-200/60 p-8 text-center select-none glass-card rounded-3xl">
+        <Disc size={48} className="text-amber-400/40 animate-spin mb-4" style={{ animationDuration: '8s' }} />
+        <span className="font-bold text-base text-amber-100 mb-1">Synkra Karaoke Engine Standby</span>
+        <span className="text-xs text-amber-200/70 max-w-xs leading-relaxed">
+          Select and play a song from the 3D Deck or Catalog to activate synchronized live lyrics.
         </span>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-[#0f1115] border-2 border-xp-silverDark text-white p-3 font-tahoma text-[11px] min-h-0 select-none">
+    <div className="w-full h-full flex flex-col glass-card rounded-3xl p-6 text-white min-h-0 select-none border border-amber-500/20 shadow-2xl">
       
-      {/* MiniLyrics header display */}
-      <div className="flex justify-between items-center border-b border-[#2d2e35] pb-2 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-[14px]">🎤</span>
+      {/* Synkra Karaoke Header */}
+      <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <Mic size={20} />
+          </div>
           <div>
-            <h3 className="font-bold text-[11.5px] text-yellow-400">MiniLyrics Live Sync</h3>
-            <p className="text-[9px] text-gray-500 truncate max-w-[220px]">
-              Now Playing: {currentSong.title} - {currentSong.artist}
+            <h3 className="font-bold text-base text-white">Synkra Live Sync Lyrics</h3>
+            <p className="text-xs text-amber-200/70 truncate max-w-xs">
+              Now Playing: {currentSong.title} — {currentSong.artist}
             </p>
           </div>
         </div>
-        <span className="text-[8px] bg-red-800 text-white font-bold px-1 rounded animate-pulse">LRC SYNC</span>
+        <span className="text-[10px] bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold px-3 py-1 rounded-full animate-pulse">LIVE LRC</span>
       </div>
 
-      {/* Main Lyrics viewport container */}
+      {/* Main Lyrics Viewport */}
       <div 
         ref={containerRef}
-        className="flex-1 overflow-y-auto bg-black border border-[#2d2e35] rounded-sm p-4 flex flex-col gap-5 min-h-0 relative select-text"
-        style={{
-          backgroundImage: 'radial-gradient(circle at center, #1b2030 0%, #000000 100%)'
-        }}
+        className="flex-1 overflow-y-auto bg-black/40 border border-white/10 rounded-2xl p-6 flex flex-col gap-6 min-h-0 relative select-text"
       >
-        {/* Top/bottom paddings for scroll margins */}
-        <div className="h-10 shrink-0" />
+        <div className="h-12 shrink-0" />
         
         {lyrics.map((line, idx) => {
           const isActive = idx === activeIndex;
@@ -307,12 +305,12 @@ export const KaraokeLyrics: React.FC<KaraokeLyricsProps> = ({ currentSong, curre
             <div
               key={idx}
               ref={isActive ? activeLineRef : null}
-              className={`text-center transition-all duration-300 py-1 rounded text-[12.5px] leading-relaxed cursor-default ${
+              className={`text-center transition-all duration-300 py-1.5 px-4 rounded-xl text-sm leading-relaxed cursor-default ${
                 isActive 
-                  ? 'text-yellow-300 font-bold scale-105 drop-shadow-[0_0_10px_rgba(253,224,71,0.9)]'
+                  ? 'text-amber-300 font-extrabold text-lg scale-110 drop-shadow-[0_0_15px_rgba(245,158,11,0.9)] bg-amber-500/10 border border-amber-400/30'
                   : idx < activeIndex
-                  ? 'text-gray-600 line-through opacity-40 text-[11.5px]' // read/passed lyrics
-                  : 'text-gray-400 opacity-80' // coming up lyrics
+                  ? 'text-amber-100/30 opacity-40 text-xs'
+                  : 'text-amber-100/70 text-sm opacity-80'
               }`}
             >
               {line.text}
@@ -321,13 +319,14 @@ export const KaraokeLyrics: React.FC<KaraokeLyricsProps> = ({ currentSong, curre
         })}
 
         {lyrics.length === 0 && (
-          <div className="text-center text-gray-500 italic py-12">
-            No lyrics found for this track.
+          <div className="text-center text-amber-200/50 italic py-16 text-sm">
+            Generating live synchronized lyrics for this track...
           </div>
         )}
 
-        <div className="h-10 shrink-0" />
+        <div className="h-12 shrink-0" />
       </div>
     </div>
   );
 };
+

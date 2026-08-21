@@ -21,12 +21,10 @@ interface AiAssistantProps {
 }
 
 const THINKING_PHASES = [
-  "Connecting to Spotify supercomputer via 56k dial-up... 🔌",
-  "Pinging AI server matrix... 🛸",
-  "Analyzing mood wavelengths... 🧠",
-  "Sorting vintage 2006 MP3 files... 💿",
-  "Consulting with DJ 2006 algorithm... 🎧",
-  "Finalizing nostalgic track compression... 💾"
+  "Pinging Synkra AI neural matrix... ⚡",
+  "Analyzing vibe & audio frequency... 🧠",
+  "Selecting floating track deck cards... 🎶",
+  "Synthesizing customized AI playlist... 🪄"
 ];
 
 export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayPlaylist, onSavePlaylist }) => {
@@ -36,13 +34,12 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayP
   const [result, setResult] = useState<{ playlistName: string; songs: Song[]; engine: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Rotate thinking phases when loading
   useEffect(() => {
     let timer: any;
     if (isLoading) {
       timer = setInterval(() => {
         setCurrentPhase(prev => (prev + 1) % THINKING_PHASES.length);
-      }, 1500);
+      }, 1200);
     } else {
       setCurrentPhase(0);
     }
@@ -67,7 +64,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayP
       setResult(data);
     } catch (err: any) {
       playError();
-      setErrorMsg(err.message || 'API connection failed. Please ensure backend is running.');
+      setErrorMsg(err.message || 'API connection failed. Please ensure server is active.');
     } finally {
       setIsLoading(false);
     }
@@ -86,129 +83,119 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayP
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-xp-panel font-tahoma text-[11px] p-2 text-black select-none">
-      {/* Intro branding banner */}
-      <div className="bg-[#eff4fc] border border-[#abc7ec] p-2 rounded mb-2.5 flex items-center gap-2">
-        <div className="text-[16px] bg-[#dbeafe] p-1.5 rounded border border-[#a0c0f0]">🤖</div>
+    <div className="w-full h-full flex flex-col glass-card rounded-3xl p-6 text-white select-none border border-amber-500/20 shadow-2xl min-h-0">
+      {/* Synkra AI Header */}
+      <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-400/20 p-4 rounded-2xl mb-4">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-black flex items-center justify-center shrink-0 font-bold shadow">
+          <Sparkles size={20} />
+        </div>
         <div>
-          <h2 className="font-bold text-[12px] text-blue-900">AI Playlist Assistant Wizard</h2>
-          <p className="text-[9.5px] text-gray-500">
-            Tell the AI how you feel (e.g. "I want gym hype music" or "sad rainy day tunes") and it will curate a vintage 2006 soundtrack for you.
+          <h2 className="font-extrabold text-base text-white">Synkra AI Music Engine</h2>
+          <p className="text-xs text-amber-200/70">
+            Describe any vibe (e.g. "late night chill", "energetic gym workout", "happy summer roadtrip") and Synkra AI will curate a floating playlist deck for you.
           </p>
         </div>
       </div>
 
-      {/* Main Panel Content */}
-      <div className="flex-1 bg-white xp-border-inset p-2.5 flex flex-col gap-3 min-h-0 overflow-y-auto">
-        {/* Error message */}
+      {/* Main Glass Panel */}
+      <div className="flex-1 bg-black/30 border border-white/10 rounded-2xl p-5 flex flex-col gap-4 min-h-0 overflow-y-auto">
         {errorMsg && (
-          <div className="bg-red-50 text-[#e81123] border border-red-200 p-2 rounded flex gap-1.5 items-center font-bold">
-            <span>⚠️</span>
-            <span>{errorMsg}</span>
+          <div className="bg-red-500/20 border border-red-400/40 text-red-200 text-xs p-3 rounded-xl font-medium">
+            ⚠️ {errorMsg}
           </div>
         )}
 
-        {/* Input Form */}
+        {/* Prompt Input Form */}
         {!isLoading && !result && (
-          <form onSubmit={handleGenerate} className="flex flex-col gap-2">
-            <span className="font-bold text-[10px] text-gray-600 block">Describe your vibe:</span>
+          <form onSubmit={handleGenerate} className="flex flex-col gap-3">
+            <label className="font-semibold text-xs text-amber-200/90">Describe your audio vibe:</label>
             <input
               type="text"
               value={prompt}
               onChange={e => setPrompt(e.target.value)}
-              placeholder="e.g. I want to rock out to emo bands, or relaxing rainy day sleep tracks"
-              className="w-full px-2 py-1.5 border border-[#ccc] rounded outline-none text-[11px] xp-border-inset bg-[#fafafa]"
+              placeholder="e.g. Energetic workout hype, or relaxing rainy evening acoustics"
+              className="w-full px-4 py-3 bg-black/40 border border-white/15 rounded-2xl outline-none text-sm text-white placeholder-amber-200/40 focus:border-amber-400/60 transition-all"
               maxLength={80}
               required
             />
-            <div className="text-[9px] text-gray-400 italic">
-              Example prompt ideas: "nostalgic love songs", "gaming workout beat", "happy party mix"
+            <div className="text-[11px] text-amber-200/50 italic">
+              Ideas: "focus study ambient", "high energy dance party", "chill sunset acoustic"
             </div>
             
             <button
               type="submit"
-              className="mt-1 flex items-center justify-center gap-1.5 py-1.5 xp-btn-blue font-bold cursor-pointer"
+              className="mt-2 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-extrabold text-sm rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              <Sparkles size={12} className="text-yellow-300" />
-              <span>Generate Playlist!</span>
+              <Sparkles size={16} />
+              <span>Generate Synkra AI Deck</span>
             </button>
           </form>
         )}
 
         {/* Loading / Thinking Screen */}
         {isLoading && (
-          <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-            <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-            
-            <span className="font-bold text-[11px] text-blue-900 animate-pulse block">
+          <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
+            <div className="w-14 h-14 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <span className="font-bold text-sm text-amber-200 animate-pulse block">
               {THINKING_PHASES[currentPhase]}
             </span>
-            
-            <div className="w-[180px] h-[10px] border border-gray-300 rounded p-[1px] mt-4 bg-gray-100 overflow-hidden">
-              <div className="h-full bg-xp-green w-[40%] rounded-sm animate-[bounce_1.2s_infinite_ease-in-out]"></div>
-            </div>
           </div>
         )}
 
         {/* Generated Result display */}
         {result && (
-          <div className="flex-1 flex flex-col min-h-0 gap-2 font-tahoma">
-            {/* Meta Header */}
-            <div className="flex justify-between items-center bg-blue-50 border border-blue-100 p-2 rounded">
+          <div className="flex-1 flex flex-col min-h-0 gap-3">
+            <div className="flex justify-between items-center bg-amber-500/10 border border-amber-400/20 p-3 rounded-2xl">
               <div>
-                <span className="font-bold text-[12px] text-blue-950 block">✨ Curated Playlist Ready</span>
-                <span className="text-[8.5px] text-gray-500 uppercase tracking-wider font-semibold">
-                  Resolved by: {result.engine}
+                <span className="font-extrabold text-sm text-white block">✨ Curated AI Deck</span>
+                <span className="text-[10px] text-amber-200/60 font-medium">
+                  Engine: {result.engine}
                 </span>
               </div>
               
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 <button
                   onClick={handlePlayResult}
-                  className="flex items-center gap-1 px-2.5 py-1 bg-[#3c812d] hover:bg-[#307a22] text-white rounded font-bold border border-[#1c5211] shadow-sm cursor-pointer"
-                  title="Play generated tracks now"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-black rounded-xl font-extrabold text-xs shadow-md cursor-pointer hover:scale-105 transition-all"
                 >
-                  <Play size={10} className="fill-current" />
-                  <span>Play</span>
+                  <Play size={12} className="fill-current" />
+                  <span>Play Deck</span>
                 </button>
 
                 <button
                   onClick={handleSaveResult}
-                  className="flex items-center gap-1 px-2.5 py-1 bg-[#f0f0f5] border border-[#a0a0b0] hover:bg-[#e4e4ec] text-gray-800 rounded font-bold shadow-sm cursor-pointer"
-                  title="Save to your music library"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 rounded-xl font-bold text-xs shadow-md cursor-pointer transition-all"
                 >
-                  <Plus size={10} />
+                  <Plus size={12} />
                   <span>Save</span>
                 </button>
               </div>
             </div>
 
             {/* Songs List */}
-            <div className="flex-1 overflow-y-auto border border-gray-200 rounded p-1 flex flex-col gap-1">
+            <div className="flex-1 overflow-y-auto border border-white/10 rounded-2xl p-2 flex flex-col gap-1.5">
               {result.songs.length === 0 ? (
-                <div className="text-gray-400 italic py-6 text-center">
-                  No matching songs found in database matching that description.
+                <div className="text-amber-200/50 italic py-10 text-center text-xs">
+                  No matching tracks found.
                 </div>
               ) : (
                 result.songs.map((song, index) => (
                   <div
                     key={song._id}
-                    className="flex justify-between items-center p-1.5 hover:bg-blue-50 rounded border border-transparent hover:border-blue-100"
+                    className="flex justify-between items-center p-2 hover:bg-white/10 rounded-xl transition-all border border-transparent hover:border-white/10"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-[24px] h-[24px] bg-black border border-gray-400 p-[1px] flex-shrink-0">
-                        <img src={song.coverUrl} alt="" className="w-full h-full object-cover" />
-                      </div>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img src={song.coverUrl} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0 border border-white/10" />
                       <div className="min-w-0 leading-tight">
-                        <span className="font-bold block truncate text-gray-800">
+                        <span className="font-bold block truncate text-xs text-white">
                           {index + 1}. {song.title}
                         </span>
-                        <span className="text-[9.5px] text-gray-500 truncate block">
+                        <span className="text-[10.5px] text-amber-200/70 truncate block">
                           {song.artist} • {song.album}
                         </span>
                       </div>
                     </div>
-                    <span className="text-[9.5px] text-gray-400">
+                    <span className="text-[11px] text-amber-200/60 font-mono">
                       {Math.floor(song.duration / 60)}:{(song.duration % 60).toString().padStart(2, '0')}
                     </span>
                   </div>
@@ -216,10 +203,9 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayP
               )}
             </div>
 
-            {/* Back search */}
             <button
               onClick={() => { playClick(); setResult(null); }}
-              className="py-1 bg-gray-200 border border-[#808080] hover:bg-gray-100 font-bold rounded cursor-pointer mt-1"
+              className="py-2 bg-white/10 hover:bg-white/15 border border-white/15 text-amber-200 font-bold rounded-2xl text-xs cursor-pointer transition-all"
             >
               ← Search Another Vibe
             </button>
@@ -229,3 +215,4 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ token: _token, onPlayP
     </div>
   );
 };
+

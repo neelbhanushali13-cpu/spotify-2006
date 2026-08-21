@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { playClick, playXpStartup, playError } from '../utils/soundSynth';
 import { apiFetch } from '../utils/apiClient';
+import { Zap, Shield, Sparkles } from 'lucide-react';
 
 interface LoginScreenProps {
   onLoginSuccess: (token: string, username: string, avatarUrl: string) => void;
@@ -14,7 +15,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const [loadingMsg, setLoadingMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Default preset profiles for clicking on XP welcome screen
   const presetProfiles = [
     { username: 'Neo_Matrix_06', seed: 'neo' },
     { username: 'Sk8rBoy_90', seed: 'sk8r' },
@@ -24,7 +24,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const handlePresetClick = (name: string) => {
     playClick();
     setUsername(name);
-    setPassword('dummyfriend'); // Mock passwords for preset accounts
+    setPassword('dummyfriend');
     setIsRegistering(false);
   };
 
@@ -36,7 +36,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
       return;
     }
     setErrorMsg('');
-    setLoadingMsg('Loading your personal settings...');
+    setLoadingMsg('Initializing Synkra Session...');
     playClick();
 
     try {
@@ -45,11 +45,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
         body: JSON.stringify({ username, password })
       });
 
-      // Play nostalgic XP startup sound!
       playXpStartup();
       setTimeout(() => {
         onLoginSuccess(data.token, data.username, data.avatarUrl);
-      }, 1800);
+      }, 1200);
     } catch (err: any) {
       setLoadingMsg('');
       playError();
@@ -65,7 +64,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
       return;
     }
     setErrorMsg('');
-    setLoadingMsg('Creating your account...');
+    setLoadingMsg('Creating your Synkra account...');
     playClick();
 
     const avatarUrl = `https://api.dicebear.com/7.x/pixel-art/svg?seed=${avatarSeed}`;
@@ -76,11 +75,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
         body: JSON.stringify({ username, password, avatarUrl })
       });
 
-      setLoadingMsg('Loading your personal settings...');
+      setLoadingMsg('Configuring your studio profile...');
       playXpStartup();
       setTimeout(() => {
         onLoginSuccess(data.token, data.username, data.avatarUrl);
-      }, 1800);
+      }, 1200);
     } catch (err: any) {
       setLoadingMsg('');
       playError();
@@ -90,7 +89,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
   const handleGuestLogin = async () => {
     setErrorMsg('');
-    setLoadingMsg('Logging in as Guest...');
+    setLoadingMsg('Launching Synkra Studio Mode...');
     playClick();
 
     try {
@@ -101,7 +100,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
       playXpStartup();
       setTimeout(() => {
         onLoginSuccess(data.token, data.username, data.avatarUrl);
-      }, 1800);
+      }, 1200);
     } catch (err: any) {
       setLoadingMsg('');
       playError();
@@ -111,21 +110,19 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
   if (loadingMsg) {
     return (
-      <div className="w-screen h-screen bg-[#5b8cf7] flex flex-col justify-center items-center font-tahoma text-white select-none crt">
-        {/* Windows XP style load bar */}
-        <div className="w-[450px] flex flex-col items-center">
-          <div className="text-[20px] font-bold text-shadow-glow mb-8 tracking-wide">
-            Spotify 2006
+      <div className="w-screen h-screen flex flex-col justify-center items-center select-none">
+        <div className="flex flex-col items-center glass-card p-10 rounded-3xl border border-amber-500/30 amber-glow">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+              <Zap size={28} />
+            </div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-white drop-shadow">Synkra</h1>
           </div>
           
-          <div className="w-20 h-20 rounded-full border-4 border-dashed border-white animate-spin mb-6"></div>
+          <div className="w-16 h-16 rounded-full border-4 border-amber-400 border-t-transparent animate-spin mb-6"></div>
           
-          <div className="text-[14px] text-[#ffffff] font-medium animate-pulse">
+          <div className="text-base text-amber-200 font-medium animate-pulse">
             {loadingMsg}
-          </div>
-          
-          <div className="w-[280px] h-[14px] border border-white rounded p-[2px] mt-4 overflow-hidden bg-[#245dd7]">
-            <div className="h-full bg-gradient-to-r from-xp-orange to-yellow-400 w-[60%] rounded-sm animate-[bounce_1.5s_infinite_linear]"></div>
           </div>
         </div>
       </div>
@@ -133,135 +130,120 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   }
 
   return (
-    <div className="w-screen h-screen bg-[#5b8cf7] flex flex-col justify-between font-tahoma select-none relative overflow-hidden crt">
-      {/* Top Banner Accent */}
-      <div className="h-[80px] bg-[#00309a] border-b border-xp-blueDark shadow-md"></div>
+    <div className="w-screen h-screen flex flex-col justify-center items-center select-none relative p-4">
+      {/* Background Ambient Lighting Glows */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/20 rounded-full blur-[140px] pointer-events-none"></div>
 
-      {/* Middle Welcome Strip */}
-      <div className="flex-1 bg-gradient-to-r from-[#002c91] via-[#245dd7] to-[#002c91] border-t-2 border-b-2 border-xp-blueLight flex items-center justify-center p-4">
-        <div className="w-full max-w-[840px] grid grid-cols-12 gap-8 items-center text-white">
-          {/* Left Panel: Branding */}
-          <div className="col-span-5 flex flex-col items-end pr-8 border-r border-[#5b8cf7] border-opacity-40">
-            <div className="text-right">
-              <h1 className="text-[34px] font-bold tracking-tighter text-shadow-glow leading-none">Spotify</h1>
-              <span className="text-[#39ff14] text-[18px] font-bold tracking-widest font-mono text-shadow-glow">v2006.10</span>
-              <p className="text-[11px] text-[#cbdcf4] mt-4 max-w-[200px] leading-snug">
-                Welcome. Click a user to begin, enter details to sign in, or click Guest Login.
-              </p>
-            </div>
-            <div className="mt-8 text-[32px] animate-bounce">💿</div>
-          </div>
-
-          {/* Right Panel: Welcome Actions */}
-          <div className="col-span-7 pl-4 flex flex-col justify-center">
-            {/* Error alerts */}
-            {errorMsg && (
-              <div className="mb-4 bg-red-600 text-white text-[11px] font-bold p-2 border border-red-700 rounded shadow-md flex items-center gap-2">
-                <span>⚠️</span>
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            {/* Presets List */}
-            {!isRegistering && (
-              <div className="mb-6">
-                <span className="text-[11px] font-bold text-[#dbeafe] block mb-2">Preset Accounts:</span>
-                <div className="flex flex-col gap-2">
-                  {presetProfiles.map(profile => (
-                    <div
-                      key={profile.username}
-                      onClick={() => handlePresetClick(profile.username)}
-                      className="flex items-center gap-3 p-1.5 rounded hover:bg-white hover:bg-opacity-10 cursor-pointer w-fit pr-8"
-                    >
-                      <div className="w-[30px] h-[30px] bg-white border border-gray-400 p-[1px] rounded shadow-sm">
-                        <img src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${profile.seed}`} alt="" className="w-full h-full object-cover" />
-                      </div>
-                      <span className="font-semibold text-[13px]">{profile.username}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Custom Credentials Form */}
-            <form onSubmit={isRegistering ? handleRegister : handleLogin} className="w-full max-w-[320px] flex flex-col gap-2.5">
-              <span className="text-[11px] font-bold text-[#dbeafe] block -mb-1">
-                {isRegistering ? 'Create retro account' : 'Or type credentials:'}
-              </span>
-              
-              <div className="flex flex-col gap-1 text-[11px]">
-                <input
-                  type="text"
-                  placeholder="Username"
-                  value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  className="px-2 py-1 bg-white text-black border border-[#a0c0f0] rounded outline-none font-semibold"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1 text-[11px]">
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="px-2 py-1 bg-white text-black border border-[#a0c0f0] rounded outline-none font-semibold"
-                />
-              </div>
-
-              {isRegistering && (
-                <div className="flex flex-col gap-1 text-[11px]">
-                  <span className="text-[9px] text-[#dbeafe] block">Select Avatar seed:</span>
-                  <input
-                    type="text"
-                    placeholder="Avatar seed (e.g. guitar, cat, gamer)"
-                    value={avatarSeed}
-                    onChange={e => setAvatarSeed(e.target.value)}
-                    className="px-2 py-1 bg-white text-black border border-[#a0c0f0] rounded outline-none font-semibold"
-                  />
-                </div>
-              )}
-
-              {/* Action buttons row */}
-              <div className="flex gap-2.5 mt-1 text-[11px]">
-                <button
-                  type="submit"
-                  className="xp-btn-blue px-4 py-1 font-bold cursor-pointer"
-                >
-                  {isRegistering ? 'Register' : 'Log In'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleGuestLogin}
-                  className="xp-btn-green px-4 py-1 font-bold cursor-pointer"
-                >
-                  Guest Login
-                </button>
-              </div>
-            </form>
-
-            {/* Toggle Login/Signup link */}
-            <div className="mt-6 text-[11px]">
-              <span
-                onClick={() => { playClick(); setIsRegistering(!isRegistering); setErrorMsg(''); }}
-                className="text-[#39ff14] hover:underline cursor-pointer font-bold"
-              >
-                {isRegistering ? '← Back to Login screen' : 'Don\'t have an account? Sign Up here →'}
-              </span>
+      {/* Main Container */}
+      <div className="w-full max-w-md glass-card rounded-3xl p-8 border border-amber-400/20 shadow-2xl relative z-10">
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center mb-8">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-600 to-yellow-400 p-0.5 shadow-lg mb-3">
+            <div className="w-full h-full bg-black/40 backdrop-blur-md rounded-[14px] flex items-center justify-center text-amber-300">
+              <Zap size={32} />
             </div>
           </div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow">Synkra</h1>
+          <p className="text-xs text-amber-200/80 mt-1">Next-Gen Floating 3D Audio Experience</p>
         </div>
-      </div>
 
-      {/* Bottom Footer Accent */}
-      <div className="h-[80px] bg-[#00309a] border-t border-xp-blueDark shadow-md flex items-center justify-between px-6 text-[10px] text-[#cbdcf4]">
-        <span>Copyright © 2006 Spotify Ltd. All rights reserved.</span>
-        <div className="flex gap-4">
-          <span className="hover:underline cursor-pointer">Turn off Spotify 2006</span>
-          <span className="hover:underline cursor-pointer">Support Center</span>
+        {/* Error Notification */}
+        {errorMsg && (
+          <div className="mb-6 bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-medium p-3 rounded-2xl flex items-center gap-2">
+            <Shield size={16} className="text-red-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* Presets Row */}
+        {!isRegistering && (
+          <div className="mb-6">
+            <span className="text-xs font-semibold text-amber-200/90 block mb-2">Quick Access Profiles:</span>
+            <div className="grid grid-cols-3 gap-2">
+              {presetProfiles.map(profile => (
+                <button
+                  key={profile.username}
+                  type="button"
+                  onClick={() => handlePresetClick(profile.username)}
+                  className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/30 transition-all cursor-pointer group"
+                >
+                  <img src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${profile.seed}`} alt="" className="w-8 h-8 rounded-full border border-amber-400/40 object-cover" />
+                  <span className="text-[11px] font-medium text-amber-100 truncate max-w-[80px]">{profile.username}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={isRegistering ? handleRegister : handleLogin} className="flex flex-col gap-4">
+          <div>
+            <label className="text-xs font-medium text-amber-200/90 block mb-1">
+              {isRegistering ? 'Choose Username' : 'Username'}
+            </label>
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              className="w-full px-4 py-2.5 bg-black/30 border border-white/15 rounded-2xl text-sm text-white placeholder-amber-200/40 outline-none focus:border-amber-400/60 transition-all font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-amber-200/90 block mb-1">Password</label>
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="w-full px-4 py-2.5 bg-black/30 border border-white/15 rounded-2xl text-sm text-white placeholder-amber-200/40 outline-none focus:border-amber-400/60 transition-all font-medium"
+            />
+          </div>
+
+          {isRegistering && (
+            <div>
+              <label className="text-xs font-medium text-amber-200/90 block mb-1">Avatar Seed</label>
+              <input
+                type="text"
+                placeholder="Avatar seed (e.g. guitar, cat, DJ)"
+                value={avatarSeed}
+                onChange={e => setAvatarSeed(e.target.value)}
+                className="w-full px-4 py-2.5 bg-black/30 border border-white/15 rounded-2xl text-sm text-white placeholder-amber-200/40 outline-none focus:border-amber-400/60 transition-all font-medium"
+              />
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2.5 mt-2">
+            <button
+              type="submit"
+              className="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-extrabold text-sm rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Sparkles size={18} />
+              <span>{isRegistering ? 'Create Account' : 'Sign In to Synkra'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="w-full py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 text-amber-100 font-semibold text-xs rounded-2xl transition-all cursor-pointer"
+            >
+              Instant Guest Mode
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => { playClick(); setIsRegistering(!isRegistering); setErrorMsg(''); }}
+            className="text-xs text-amber-300 hover:text-amber-200 transition-all cursor-pointer font-medium"
+          >
+            {isRegistering ? '← Back to Login' : "Don't have an account? Sign Up"}
+          </button>
         </div>
       </div>
     </div>
   );
 };
+

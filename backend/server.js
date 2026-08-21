@@ -808,7 +808,7 @@ ensureSongsDownloaded().then(() => {
   connectDb(MONGO_URI).then(() => {
     app.listen(PORT, () => {
       console.log(`========================================`);
-      console.log(`   Spotify 2006 Backend Server Active   `);
+      console.log(`     Synkra Audio Engine Active        `);
       console.log(`   Running on http://localhost:${PORT} `);
       console.log(`   Database Mode: ${getModels().User.constructor.name === 'MockModel' ? 'JSON Local fallback' : 'MongoDB'}`);
       console.log(`========================================`);
