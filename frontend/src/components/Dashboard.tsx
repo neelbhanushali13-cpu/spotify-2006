@@ -426,10 +426,27 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
     return songs;
   };
 
+const getThemeClass = (song: Song | null): string => {
+  if (!song) return 'bg-theme-party';
+  const moods = song.moods || [];
+  const title = (song.title + ' ' + song.artist).toLowerCase();
+
+  if (moods.includes('Workout') || moods.includes('Gaming') || moods.includes('Hype') || title.includes('rock') || title.includes('hype') || title.includes('rap')) {
+    return 'bg-theme-hype';
+  }
+  if (moods.includes('Sleep') || moods.includes('Study') || moods.includes('Rainy Day') || moods.includes('Chill') || title.includes('chill') || title.includes('night') || title.includes('slow')) {
+    return 'bg-theme-chill';
+  }
+  if (moods.includes('Acoustic') || moods.includes('Focus') || title.includes('acoustic') || title.includes('lo-fi')) {
+    return 'bg-theme-study';
+  }
+  return 'bg-theme-party';
+};
+
   const deckSongs = searchResults.length > 0 ? searchResults : songs;
 
   return (
-    <div className="w-screen h-screen flex flex-col justify-between overflow-hidden relative select-none font-sans text-white">
+    <div className={`w-screen h-screen flex flex-col justify-between overflow-hidden relative select-none font-sans text-white transition-all duration-700 ${getThemeClass(currentSong)}`}>
       {/* Hidden Audio Engine */}
       <audio
         ref={audioRef}
@@ -519,8 +536,41 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
         
         {/* ================= VIEW 1: 3D PERSPECTIVE ALBUM CAROUSEL DECK ================= */}
         {currentView === 'deck' && (
-          <div className="w-full h-full flex flex-col items-center justify-center relative perspective-stage">
+          <div className="w-full h-full flex flex-col items-center justify-center relative perspective-stage animate-fade-in-up">
             
+            {/* Dynamic Animated Floating Vinyl Sticker Badge */}
+            <div className="absolute top-2 right-6 z-40 flex items-center gap-3 bg-black/40 border border-white/20 backdrop-blur-xl p-2.5 pr-4 rounded-2xl shadow-2xl animate-float-slow transition-all duration-500">
+              <div className="relative w-11 h-11 flex items-center justify-center shrink-0">
+                <div 
+                  className="w-11 h-11 rounded-full bg-gradient-to-tr from-zinc-900 via-zinc-800 to-zinc-900 border border-zinc-700 flex items-center justify-center shadow-md animate-spin-slow"
+                  style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
+                >
+                  <div className="w-4 h-4 rounded-full overflow-hidden border border-amber-400/60 shadow-inner">
+                    {currentSong ? (
+                      <img src={currentSong.coverUrl} alt="Sticker" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full bg-amber-500" />
+                    )}
+                  </div>
+                  <div className="absolute w-1.5 h-1.5 rounded-full bg-black border border-zinc-600" />
+                </div>
+              </div>
+
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1">
+                  <span className="text-[9.5px] bg-amber-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded-full border border-amber-400/30 uppercase tracking-wider">
+                    {currentSong?.moods?.[0] || 'VIBE MATCH'}
+                  </span>
+                </div>
+                <span className="font-extrabold text-xs text-white truncate max-w-[130px] mt-0.5">
+                  {currentSong ? currentSong.title : 'Synkra Audio Engine'}
+                </span>
+                <span className="text-[10px] text-amber-200/70 truncate max-w-[130px]">
+                  {currentSong ? currentSong.artist : 'Select a track'}
+                </span>
+              </div>
+            </div>
+
             {/* Header Stage Badge */}
             <div className="absolute top-2 flex flex-col items-center text-center">
               <div className="flex items-center gap-1.5 text-xs text-amber-200/80 uppercase tracking-widest font-extrabold mb-1">
@@ -607,7 +657,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
 
         {/* ================= VIEW 2: SONGS CATALOG & SEARCH TABLE ================= */}
         {(currentView === 'songs' || currentView === 'search' || currentView === 'playlists') && (
-          <div className="w-full max-w-4xl h-full max-h-[500px] glass-card rounded-3xl p-6 flex flex-col border border-amber-500/20 shadow-2xl min-h-0">
+          <div className="w-full max-w-4xl h-full max-h-[500px] glass-card rounded-3xl p-6 flex flex-col border border-amber-500/20 shadow-2xl min-h-0 animate-fade-in-up">
             {/* Header */}
             <div className="flex justify-between items-center pb-4 mb-4 border-b border-white/10">
               <div>

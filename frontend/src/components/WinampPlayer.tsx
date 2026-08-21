@@ -121,6 +121,16 @@ export const WinampPlayer: React.FC<WinampPlayerProps> = ({
               <span className="text-[10.5px] text-amber-200/70 truncate max-w-[180px]">
                 {currentSong ? currentSong.artist : 'Select a track to play'}
               </span>
+
+              {/* Live Equalizer Wave Animation */}
+              {isPlaying && (
+                <div className="flex items-end gap-[2px] h-3 px-1">
+                  <div className="w-[3px] bg-amber-400 rounded-full animate-eq-1" />
+                  <div className="w-[3px] bg-yellow-300 rounded-full animate-eq-2" />
+                  <div className="w-[3px] bg-amber-500 rounded-full animate-eq-3" />
+                  <div className="w-[3px] bg-yellow-400 rounded-full animate-eq-4" />
+                </div>
+              )}
             </div>
 
             {/* Seek Bar */}
