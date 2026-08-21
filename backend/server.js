@@ -310,48 +310,42 @@ app.get('/api/songs/search', async (req, res) => {
       }
     }
 
-    // 2. Default fallback search to JioSaavn
-    const response = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(q)}`);
-    const saavnJson = await response.json();
-    
-    if (saavnJson.success && saavnJson.data && saavnJson.data.results) {
-      const results = saavnJson.data.results.map((song, idx) => {
-        // Find highest quality image
-        const img = song.image ? (song.image.find(i => i.quality === '150x150') || song.image[song.image.length - 1] || {}).url : '';
-        // Find highest quality audio (prefer 160kbps/320kbps)
-        const audio = song.downloadUrl ? (song.downloadUrl.find(a => a.quality === '160kbps') || song.downloadUrl.find(a => a.quality === '320kbps') || song.downloadUrl[song.downloadUrl.length - 1] || {}).url : '';
-        
+    // 2. iTunes Global Search API for instant worldwide search coverage
+    const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=30`;
+    const response = await fetch(itunesUrl);
+    const data = await response.json();
+
+    if (data.results && Array.isArray(data.results) && data.results.length > 0) {
+      const results = data.results.map((track, idx) => {
+        const cover = track.artworkUrl100 ? track.artworkUrl100.replace('100x100bb', '600x600bb') : 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80';
         return {
-          _id: `online_${song.id || idx}`,
-          title: song.name,
-          artist: song.artists?.primary?.map(a => a.name).join(', ') || 'Unknown Artist',
-          album: song.album?.name || 'Single',
-          duration: parseInt(song.duration) || 200,
-          url: audio,
-          coverUrl: img || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80',
+          _id: `itunes_${track.trackId || idx}`,
+          title: track.trackName,
+          artist: track.artistName || 'Unknown Artist',
+          album: track.collectionName || 'Single',
+          duration: Math.floor((track.trackTimeMillis || 180000) / 1000),
+          url: track.previewUrl || 'https://dl.dropboxusercontent.com/s/sample_music.mp3',
+          coverUrl: cover,
           moods: ['Happy', 'Party']
         };
       });
 
-      // Save these songs to the database so they can be loaded by playlists, CD burning, etc.
+      // Cache songs to database
       for (const song of results) {
         try {
           const exists = await Song.findOne({ _id: song._id });
           if (!exists) {
             await Song.create(song);
           }
-        } catch (e) {
-          // Ignore unique constraint or file write errors
-        }
+        } catch (e) {}
       }
 
       return res.json(results);
     }
-    
-    // If not successful, throw to trigger fallback
-    throw new Error('API request failed');
+
+    throw new Error('No online results found');
   } catch (err) {
-    console.warn("Live API search failed, falling back to local DB:", err.message);
+    console.warn("Live search fallback to local DB:", err.message);
     try {
       const songs = await Song.find({});
       const query = q.toLowerCase();

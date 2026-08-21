@@ -86,36 +86,33 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, username, avatarUrl
       try {
         const res = await fetch(`http://localhost:5000/api/songs/search?q=${encodeURIComponent(searchQuery)}`);
         const data = await res.json();
-        if (Array.isArray(data)) {
+        if (Array.isArray(data) && data.length > 0) {
           setSearchResults(data);
+          return;
         }
-      } catch (e) {
-        console.warn("Local search failed, querying public API directly...", e);
-        try {
-          const res = await fetch(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(searchQuery)}`);
-          const saavnJson = await res.json();
-          if (saavnJson.success && saavnJson.data && saavnJson.data.results) {
-            const results = saavnJson.data.results.map((song: any, idx: number) => {
-              const img = song.image ? (song.image.find((i: any) => i.quality === '150x150') || song.image[song.image.length - 1] || {}).url : '';
-              const audio = song.downloadUrl ? (song.downloadUrl.find((a: any) => a.quality === '160kbps') || song.downloadUrl.find((a: any) => a.quality === '320kbps') || song.downloadUrl[song.downloadUrl.length - 1] || {}).url : '';
-              return {
-                _id: `online_${song.id || idx}`,
-                title: song.name,
-                artist: song.artists?.primary?.map((a: any) => a.name).join(', ') || 'Unknown Artist',
-                album: song.album?.name || 'Single',
-                duration: parseInt(song.duration) || 200,
-                url: audio,
-                coverUrl: img || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80',
-                moods: ['Happy', 'Party']
-              };
-            });
-            setSearchResults(results);
-          }
-        } catch (clientSearchErr) {
-          console.error("Direct search failed:", clientSearchErr);
+      } catch (e) {}
+
+      // Direct client fallback to iTunes Global Search API
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(searchQuery)}&entity=song&limit=30`);
+        const data = await res.json();
+        if (data.results && Array.isArray(data.results)) {
+          const results = data.results.map((track: any, idx: number) => ({
+            _id: `itunes_${track.trackId || idx}`,
+            title: track.trackName,
+            artist: track.artistName || 'Unknown Artist',
+            album: track.collectionName || 'Single',
+            duration: Math.floor((track.trackTimeMillis || 180000) / 1000),
+            url: track.previewUrl || 'https://dl.dropboxusercontent.com/s/sample_music.mp3',
+            coverUrl: track.artworkUrl100 ? track.artworkUrl100.replace('100x100bb', '600x600bb') : 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80',
+            moods: ['Happy', 'Party']
+          }));
+          setSearchResults(results);
         }
+      } catch (clientSearchErr) {
+        console.error("Direct iTunes search failed:", clientSearchErr);
       }
-    }, 400);
+    }, 300);
 
     return () => clearTimeout(delayDebounce);
   }, [searchQuery, currentView]);
